@@ -9,6 +9,7 @@ if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
 }
 
 $source = Join-Path $PSScriptRoot 'SteamLink.cs'
+$startupSource = Join-Path $PSScriptRoot 'StartupRegistration.cs'
 $icon = Join-Path $PSScriptRoot 'SteamLinkTray.ico'
 $dist = Join-Path $PSScriptRoot 'dist'
 $executable = Join-Path $dist 'SteamLink-Discord-Tray.exe'
@@ -16,7 +17,7 @@ $executable = Join-Path $dist 'SteamLink-Discord-Tray.exe'
 
 & $compiler /nologo /utf8output /target:winexe /optimize+ /codepage:65001 `
     "/out:$executable" "/win32icon:$icon" /reference:System.Windows.Forms.dll `
-    /reference:System.Drawing.dll $source
+    /reference:System.Drawing.dll /reference:Microsoft.CSharp.dll $source $startupSource
 if ($LASTEXITCODE -ne 0) {
     throw "The C# compiler exited with code $LASTEXITCODE."
 }

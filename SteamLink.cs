@@ -223,6 +223,7 @@ internal sealed class DiscordTrayApplication : ApplicationContext
     private readonly NotifyIcon trayIcon;
     private readonly ContextMenuStrip menu;
     private readonly Timer retry = new Timer { Interval = 75 };
+    private readonly string trayTitle;
     private int retriesLeft;
 
     internal DiscordTrayApplication(Icon icon)
@@ -230,10 +231,13 @@ internal sealed class DiscordTrayApplication : ApplicationContext
         listener = new ClipboardListener(OnClipboardChanged);
         menu = new ContextMenuStrip();
         menu.Items.Add("終了", null, delegate { ExitThread(); });
+        trayTitle = StartupRegistration.TryRegisterForCurrentUser(Application.ExecutablePath)
+            ? AppName
+            : AppName + "（自動起動の登録に失敗）";
         trayIcon = new NotifyIcon
         {
             Icon = icon,
-            Text = AppName,
+            Text = trayTitle,
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -262,13 +266,13 @@ internal sealed class DiscordTrayApplication : ApplicationContext
         switch (result)
         {
             case ClipboardResult.Converted:
-                trayIcon.Text = AppName + "（変換済み）";
+                trayIcon.Text = trayTitle + "（変換済み）";
                 break;
             case ClipboardResult.WriteFailed:
-                trayIcon.Text = AppName + "（書き込みに失敗）";
+                trayIcon.Text = trayTitle + "（書き込みに失敗）";
                 break;
             case ClipboardResult.Busy:
-                trayIcon.Text = AppName + "（クリップボード使用中）";
+                trayIcon.Text = trayTitle + "（クリップボード使用中）";
                 break;
         }
     }
